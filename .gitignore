@@ -1,23 +1,372 @@
-### AL ###
-#Template for AL projects for Dynamics 365 Business Central
-#launch.json folder
-.vscode/
-#Cache folder
-.alcache/
-#Symbols folder
-.alpackages/
-#Snapshots folder
-.snapshots/
-#Testing Output folder
-.output/
-#Extension App-file
-*.app
-#Rapid Application Development File
-rad.json
-#Translation Base-file
-*.g.xlf
-#License-files
-*.bclicense
-*.flf
-#Test results file
-TestResults.xml
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Tracker - BCA 1st Sem</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f9fafb;
+    color: #111827;
+    padding-bottom: 40px;
+  }
+  .header {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 20px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header h1 { font-size: 18px; font-weight: 700; }
+  .header p { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; margin-top: 12px; }
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    background: #f3f4f6;
+    color: #4b5563;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #111827; color: #fff; }
+  .content { padding: 16px; }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .date-nav button {
+    padding: 6px 12px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #4b5563;
+    cursor: pointer;
+  }
+  .date-nav .day-label { text-align: center; }
+  .date-nav .day-label .day { font-weight: 600; font-size: 14px; }
+  .date-nav .day-label .date { font-size: 12px; color: #9ca3af; }
+  .class-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border-left: 4px solid #999;
+  }
+  .class-info { min-width: 0; flex: 1; padding-right: 8px; }
+  .class-info .name { font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .class-info .time { font-size: 12px; color: #9ca3af; }
+  .btn-group { display: flex; gap: 8px; flex-shrink: 0; }
+  .mark-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #f3f4f6;
+    color: #9ca3af;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mark-btn.present.active { background: #22c55e; color: #fff; }
+  .mark-btn.absent.active { background: #ef4444; color: #fff; }
+  .empty-state {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    color: #9ca3af;
+    font-size: 14px;
+    border: 1px solid #f3f4f6;
+  }
+  .overall-card {
+    background: #111827;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .overall-card .pct { font-size: 32px; font-weight: 700; color: #fff; }
+  .overall-card .label { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #f3f4f6;
+    margin-bottom: 10px;
+  }
+  .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .stat-top .name { font-size: 14px; font-weight: 500; }
+  .stat-top .pct { font-size: 14px; font-weight: 700; }
+  .stat-top .pct.low { color: #ef4444; }
+  .stat-top .pct.ok { color: #16a34a; }
+  .bar-bg { width: 100%; height: 6px; background: #f3f4f6; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .stat-sub { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+  .reset-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #9ca3af;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Attendance Tracker</h1>
+  <p>BCA 1st Sem · Midnapore College</p>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabMarkBtn" onclick="switchTab('mark')">📅 Mark</button>
+    <button class="tab-btn" id="tabStatsBtn" onclick="switchTab('stats')">📈 Stats</button>
+  </div>
+</div>
+
+<div class="content">
+  <div id="markView">
+    <div class="date-nav">
+      <button onclick="changeDate(-1)">← Prev</button>
+      <div class="day-label">
+        <div class="day" id="dayLabel"></div>
+        <div class="date" id="dateLabel"></div>
+      </div>
+      <button onclick="changeDate(1)">Next →</button>
+    </div>
+    <div id="classList"></div>
+  </div>
+
+  <div id="statsView" style="display:none;">
+    <div class="overall-card">
+      <div class="pct" id="overallPct">0%</div>
+      <div class="label" id="overallLabel">Overall attendance</div>
+    </div>
+    <div id="statsList"></div>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset all data</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+  const SCHEDULE = {
+    Monday: [
+      { code: "SEC101", name: "Problem Solving (Th)", time: "11:00 AM" },
+      { code: "PSLAB", name: "Problem Solving Lab", time: "1:00 PM" },
+      { code: "CC102", name: "Computer Architecture", time: "3:00 PM" },
+    ],
+    Tuesday: [
+      { code: "SEC101", name: "Problem Solving (Th)", time: "11:00 AM" },
+      { code: "PSLAB", name: "Problem Solving Lab", time: "12:00 PM" },
+      { code: "GENENG", name: "General English", time: "1:00 PM" },
+    ],
+    Wednesday: [
+      { code: "CC101", name: "Mathematics", time: "11:00 AM" },
+      { code: "IKS", name: "Indian Knowledge System", time: "12:00 PM" },
+      { code: "ENVS", name: "Environmental Science", time: "1:00 PM" },
+      { code: "SANSKRIT", name: "Sanskrit", time: "2:00 PM" },
+    ],
+    Thursday: [
+      { code: "IKS", name: "Indian Knowledge System", time: "10:00 AM" },
+      { code: "CC101", name: "Mathematics", time: "12:00 PM" },
+      { code: "SANSKRIT", name: "Sanskrit", time: "1:00 PM" },
+      { code: "PSLAB", name: "Problem Solving Lab", time: "2:00 PM" },
+    ],
+    Friday: [
+      { code: "CC101", name: "Mathematics", time: "10:00 AM" },
+      { code: "SEC101", name: "Problem Solving (Th)", time: "11:00 AM" },
+      { code: "PSLAB", name: "Problem Solving Lab", time: "12:00 PM" },
+      { code: "CC102", name: "Computer Architecture", time: "2:00 PM" },
+    ],
+    Saturday: [
+      { code: "ENVS", name: "Environmental Science", time: "10:00 AM" },
+      { code: "GENENG", name: "General English", time: "11:00 AM" },
+      { code: "CC102", name: "Computer Architecture", time: "12:00 PM" },
+    ],
+  };
+
+  const SUBJECT_COLORS = {
+    SEC101: "#22c55e", PSLAB: "#10b981", CC102: "#8b5cf6", CC101: "#3b82f6",
+    IKS: "#f97316", ENVS: "#ec4899", SANSKRIT: "#eab308", GENENG: "#ef4444",
+  };
+
+  let selectedDate = new Date();
+  let records = JSON.parse(localStorage.getItem("attendance-records") || "{}");
+
+  function todayKey(d) { return d.toISOString().split("T")[0]; }
+  function dayName(d) { return d.toLocaleDateString("en-US", { weekday: "long" }); }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1200);
+  }
+
+  function saveRecords() {
+    localStorage.setItem("attendance-records", JSON.stringify(records));
+    showToast("Saved");
+  }
+
+  function switchTab(tab) {
+    document.getElementById("markView").style.display = tab === "mark" ? "block" : "none";
+    document.getElementById("statsView").style.display = tab === "stats" ? "block" : "none";
+    document.getElementById("tabMarkBtn").classList.toggle("active", tab === "mark");
+    document.getElementById("tabStatsBtn").classList.toggle("active", tab === "stats");
+    if (tab === "stats") renderStats();
+  }
+
+  function changeDate(delta) {
+    selectedDate.setDate(selectedDate.getDate() + delta);
+    renderMark();
+  }
+
+  function mark(dateKey, code, status) {
+    if (!records[dateKey]) records[dateKey] = {};
+    if (records[dateKey][code] === status) {
+      delete records[dateKey][code];
+    } else {
+      records[dateKey][code] = status;
+    }
+    saveRecords();
+    renderMark();
+  }
+
+  function renderMark() {
+    const dKey = todayKey(selectedDate);
+    const dName = dayName(selectedDate);
+    document.getElementById("dayLabel").textContent = dName;
+    document.getElementById("dateLabel").textContent = selectedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+    const classes = SCHEDULE[dName] || [];
+    const listEl = document.getElementById("classList");
+    listEl.innerHTML = "";
+
+    if (classes.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">No classes scheduled this day.</div>';
+      return;
+    }
+
+    classes.forEach(cls => {
+      const status = records[dKey] && records[dKey][cls.code];
+      const color = SUBJECT_COLORS[cls.code] || "#999";
+      const card = document.createElement("div");
+      card.className = "class-card";
+      card.style.borderLeftColor = color;
+      card.innerHTML = `
+        <div class="class-info">
+          <div class="name">${cls.name}</div>
+          <div class="time">${cls.time}</div>
+        </div>
+        <div class="btn-group">
+          <button class="mark-btn present ${status === 'present' ? 'active' : ''}" onclick="mark('${dKey}','${cls.code}','present')">✓</button>
+          <button class="mark-btn absent ${status === 'absent' ? 'active' : ''}" onclick="mark('${dKey}','${cls.code}','absent')">✕</button>
+        </div>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function computeStats() {
+    const stats = {};
+    Object.keys(SCHEDULE).forEach(day => {
+      SCHEDULE[day].forEach(cls => {
+        if (!stats[cls.code]) stats[cls.code] = { name: cls.name, present: 0, total: 0 };
+      });
+    });
+    Object.entries(records).forEach(([date, subs]) => {
+      Object.entries(subs).forEach(([code, status]) => {
+        if (!stats[code]) return;
+        stats[code].total += 1;
+        if (status === "present") stats[code].present += 1;
+      });
+    });
+    return stats;
+  }
+
+  function resetAll() {
+    if (confirm("Clear all attendance data? This cannot be undone.")) {
+      records = {};
+      saveRecords();
+      renderMark();
+      renderStats();
+    }
+  }
+
+  function renderStats() {
+    const stats = computeStats();
+    let overallTotal = 0, overallPresent = 0;
+    Object.values(stats).forEach(s => { overallTotal += s.total; overallPresent += s.present; });
+    const overallPct = overallTotal ? Math.round((overallPresent / overallTotal) * 100) : 0;
+
+    document.getElementById("overallPct").textContent = overallPct + "%";
+    document.getElementById("overallLabel").textContent = `Overall attendance · ${overallPresent}/${overallTotal} classes`;
+
+    const listEl = document.getElementById("statsList");
+    listEl.innerHTML = "";
+    const entries = Object.entries(stats).filter(([, s]) => s.total > 0);
+
+    if (entries.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">No attendance marked yet. Go to "Mark" to start.</div>';
+      return;
+    }
+
+    entries.forEach(([code, s]) => {
+      const pct = Math.round((s.present / s.total) * 100);
+      const low = pct < 75;
+      const color = SUBJECT_COLORS[code] || "#999";
+      const card = document.createElement("div");
+      card.className = "stat-card";
+      card.innerHTML = `
+        <div class="stat-top">
+          <span class="name">${s.name}</span>
+          <span class="pct ${low ? 'low' : 'ok'}">${pct}%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+        <div class="stat-sub">${s.present} present / ${s.total} marked</div>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  renderMark();
+</script>
+</body>
+</html>
